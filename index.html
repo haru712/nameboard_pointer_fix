@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ネームボード改良版</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    #pages { display: flex; flex-wrap: wrap; gap: 10px; }
+    .page-container { display: flex; flex-direction: column; align-items: center; }
+    canvas { border: 1px solid #333; background: #fff; touch-action: none; }
+    button { margin: 5px; padding: 5px 10px; }
+  </style>
+</head>
+<body>
+  <h1>ネームボード改良版 (Pointer Events + A4縦比率 + スクロール防止)</h1>
+  <button onclick="addPage()">ページ追加</button>
+  <button onclick="saveAll()">PNG一括保存</button>
+  <div id="pages"></div>
+
+  <script>
+    function addPage() {
+      const container = document.createElement("div");
+      container.className = "page-container";
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 724;
+      canvas.height = 1024;
+      const ctx = canvas.getContext("2d");
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      let drawing = false;
+
+      canvas.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        drawing = true;
+        ctx.beginPath();
+        ctx.moveTo(e.offsetX, e.offsetY);
+      });
+
+      canvas.addEventListener("pointermove", e => {
+        if (!drawing) return;
+        e.preventDefault();
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+      });
+
+      canvas.addEventListener("pointerup", e => {
+        e.preventDefault();
+        drawing = false;
+      });
+      canvas.addEventListener("pointerleave", e => {
+        drawing = false;
+      });
+
+      container.appendChild(canvas);
+      document.getElementById("pages").appendChild(container);
+    }
+
+    function saveAll() {
+      const pages = document.querySelectorAll("canvas");
+      pages.forEach((canvas, i) => {
+        const link = document.createElement("a");
+        link.download = `page_${i+1}.png`;
+        link.href = canvas.toDataURL();
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
